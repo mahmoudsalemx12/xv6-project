@@ -142,9 +142,32 @@ walkaddr(pagetable_t pagetable, uint64 va)
 
 
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
+static void
+vmprintwalk(pagetable_t pagetable, int level, uint64 va)
+{
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pagetable[i];
+
+    if(pte & PTE_V){
+      uint64 addr = va | ((uint64)i << PXSHIFT(level));
+      uint64 pa = PTE2PA(pte);
+
+      printf("   ");
+      for(int j = 2; j >= level; j--)
+        printf("..%s", j == level ? "" : " ");
+
+      printf("%p: pte %p pa %p\n", (uint64)addr, (uint64)pte, (uint64)pa);
+
+      if(level > 0 && (pte & (PTE_R | PTE_W | PTE_X)) == 0)
+        vmprintwalk((pagetable_t)pa, level - 1, addr);
+    }
+  }
+}
+
 void
 vmprint(pagetable_t pagetable) {
-  // your code here
+  printf("page table %p\n", (uint64)pagetable);
+  vmprintwalk(pagetable, 2, 0);
 }
 #endif
 
@@ -307,7 +330,7 @@ freewalk(pagetable_t pagetable)
       panic("freewalk: leaf");
     }
   }
-  kfree((void*)pagetable);
+  kfree((uint64)pagetable);
 }
 
 // Free user memory pages,

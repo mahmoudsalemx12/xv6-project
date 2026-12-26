@@ -152,11 +152,10 @@ vmprintwalk(pagetable_t pagetable, int level, uint64 va)
       uint64 addr = va | ((uint64)i << PXSHIFT(level));
       uint64 pa = PTE2PA(pte);
 
-      printf("   ");
       for(int j = 2; j >= level; j--)
         printf("..%s", j == level ? "" : " ");
 
-      printf("%p: pte %p pa %p\n", (uint64)addr, (uint64)pte, (uint64)pa);
+      printf("%p: pte %p pa %p\n", (void*)addr, (void*)pte, (void*)pa);
 
       if(level > 0 && (pte & (PTE_R | PTE_W | PTE_X)) == 0)
         vmprintwalk((pagetable_t)pa, level - 1, addr);
@@ -166,7 +165,7 @@ vmprintwalk(pagetable_t pagetable, int level, uint64 va)
 
 void
 vmprint(pagetable_t pagetable) {
-  printf("page table %p\n", (uint64)pagetable);
+  printf("page table %p\n", (void*)pagetable);
   vmprintwalk(pagetable, 2, 0);
 }
 #endif
@@ -330,7 +329,7 @@ freewalk(pagetable_t pagetable)
       panic("freewalk: leaf");
     }
   }
-  kfree((uint64)pagetable);
+  kfree((void*)pagetable);
 }
 
 // Free user memory pages,

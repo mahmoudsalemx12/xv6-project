@@ -152,6 +152,7 @@ vmprintwalk(pagetable_t pagetable, int level, uint64 va)
       uint64 addr = va | ((uint64)i << PXSHIFT(level));
       uint64 pa = PTE2PA(pte);
 
+      printf(" ");
       for(int j = 2; j >= level; j--)
         printf("..%s", j == level ? "" : " ");
 
